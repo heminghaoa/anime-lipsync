@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotionPNGTuber</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <h1>🎭 MotionPNGTuber</h1>
+            <span>PNGTuber 以上 Live2D 未満</span>
+        </div>
+        <div class="header-actions">
+            <span id="connection-status">🔴 未连接</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Steps Indicator -->
+        <div class="steps">
+            <div class="step active" id="step-1">
+                <div class="step-number">1</div>
+                <h3>上传视频</h3>
+                <p>上传带有动态效果的循环视频</p>
+            </div>
+            <div class="step" id="step-2">
+                <div class="step-number">2</div>
+                <h3>AI 检测</h3>
+                <p>自动检测嘴巴位置并追踪</p>
+            </div>
+            <div class="step" id="step-3">
+                <div class="step-number">3</div>
+                <h3>上传口型</h3>
+                <p>上传 5 种口型精灵图</p>
+            </div>
+            <div class="step" id="step-4">
+                <div class="step-number">4</div>
+                <h3>实时预览</h3>
+                <p>测试 TTS 驱动的口型同步</p>
+            </div>
+        </div>
+
+        <!-- Step 1: Upload Video -->
+        <div id="upload-section">
+            <div class="upload-area" id="drop-zone">
+                <div class="upload-icon">📹</div>
+                <h2>拖拽视频到这里</h2>
+                <p>或点击选择文件（支持 MP4, WebM, MOV）</p>
+                <button class="upload-btn" onclick="document.getElementById('video-input').click()">
+                    选择视频文件
+                </button>
+                <button class="upload-btn" style="margin-top: 10px; background: linear-gradient(135deg, #10b981, #059669);" onclick="useSampleVideo()">
+                    使用示例视频
+                </button>
+                <input type="file" id="video-input" accept=".mp4,.webm,.mov,.avi">
+            </div>
+        </div>
+
+        <!-- Processing Panel -->
+        <div class="processing-panel" id="processing-panel">
+            <div class="processing-header">
+                <h3>
+                    <span id="processing-icon">⏳</span>
+                    处理进度
+                </h3>
+                <span class="status-badge" id="status-badge">等待中</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text">准备开始...</p>
+            
+            <!-- Preview Section -->
+            <div class="preview-section" id="preview-section" style="display: none;">
+                <div class="preview-card">
+                    <h4>🔍 检测结果</h4>
+                    <div class="preview-content">
+                        <img id="preview-image" src="" alt="检测预览">
+                    </div>
+                </div>
+                <div class="preview-card">
+                    <h4>📊 处理统计</h4>
+                    <div class="preview-content">
+                        <div class="result-stats" id="result-stats">
+                            <div class="stat-card">
+                                <div class="value" id="stat-frames">-</div>
+                                <div class="label">总帧数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value" id="stat-success">-</div>
+                                <div class="label">追踪成功率</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value" id="stat-fps">-</div>
+                                <div class="label">视频 FPS</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value" id="stat-duration">-</div>
+                                <div class="label">视频时长</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Preview Video Section -->
+            <div class="tracking-preview-section" id="tracking-preview-section" style="display: none; margin-top: 20px;">
+                <div class="preview-card" style="grid-column: 1 / -1;">
+                    <h4>🎬 追踪预览视频</h4>
+                    <p style="color: var(--text-secondary); margin: 10px 0; font-size: 14px;">
+                        绿色: AI检测 | 黄色: 光流追踪 | 橙色: 插值
+                    </p>
+                    <div class="preview-content" style="text-align: center;">
+                        <video id="tracking-preview-video" controls loop style="max-width: 100%; max-height: 400px; border-radius: 8px;">
+                            您的浏览器不支持视频播放
+                        </video>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mouth Region Adjustment Section -->
+            <div class="adjustment-section" id="adjustment-section" style="display: none; margin-top: 20px;">
+                <div class="preview-card" style="grid-column: 1 / -1;">
+                    <h4>🔧 嘴部区域调整</h4>
+                    <p style="color: var(--text-secondary); margin: 10px 0; font-size: 14px;">
+                        如果 AI 检测不准确，可以手动调整嘴部区域的位置和大小
+                    </p>
+                    <div class="adjustment-container" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <div class="adjustment-canvas-container" style="flex: 1; min-width: 300px; position: relative;">
+                            <canvas id="adjustment-canvas" style="max-width: 100%; border-radius: 8px; cursor: crosshair;"></canvas>
+                            <div class="adjustment-hint" style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.7); color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px;">
+                                拖动调整位置 | 滚轮调整大小
+                            </div>
+                        </div>
+                        <div class="adjustment-controls" style="flex: 0 0 200px;">
+                            <div class="control-item" style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; color: var(--text-secondary);">中心 X</label>
+                                <input type="range" id="adjust-x" min="0" max="1000" value="500" style="width: 100%;">
+                                <span id="adjust-x-value" style="font-size: 12px;">500</span>
+                            </div>
+                            <div class="control-item" style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; color: var(--text-secondary);">中心 Y</label>
+                                <input type="range" id="adjust-y" min="0" max="1000" value="500" style="width: 100%;">
+                                <span id="adjust-y-value" style="font-size: 12px;">500</span>
+                            </div>
+                            <div class="control-item" style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; color: var(--text-secondary);">宽度</label>
+                                <input type="range" id="adjust-width" min="10" max="500" value="100" style="width: 100%;">
+                                <span id="adjust-width-value" style="font-size: 12px;">100</span>
+                            </div>
+                            <div class="control-item" style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; color: var(--text-secondary);">高度</label>
+                                <input type="range" id="adjust-height" min="10" max="500" value="60" style="width: 100%;">
+                                <span id="adjust-height-value" style="font-size: 12px;">60</span>
+                            </div>
+                            <button class="upload-btn" style="width: 100%; margin-top: 10px;" onclick="applyAdjustment()">
+                                ✅ 应用调整并重新处理
+                            </button>
+                            <button class="upload-btn" style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #6b7280, #4b5563);" onclick="resetAdjustment()">
+                                🔄 重置为 AI 检测结果
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Mouth Sprites -->
+        <div class="sprites-upload" id="sprites-section" style="display: none;">
+            <h3>📦 口型精灵图</h3>
+
+            <!-- 自动提取选项 -->
+            <div class="extract-section" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1)); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px 0;">✨ 自动提取口型（推荐）</h4>
+                <p style="color: var(--text-secondary); margin: 0 0 15px 0; font-size: 14px;">
+                    从视频中自动分析并提取 5 种口型精灵图，无需手动准备
+                </p>
+                <button class="upload-btn" id="extract-btn" onclick="extractSprites()" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    🔍 自动提取口型
+                </button>
+
+                <!-- 提取结果预览 -->
+                <div id="extracted-preview" style="display: none; margin-top: 20px;">
+                    <h5 style="margin: 0 0 10px 0;">提取结果预览：</h5>
+                    <div class="extracted-sprites-grid" id="extracted-sprites-grid" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <!-- 动态填充 -->
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button class="upload-btn" onclick="useExtractedSprites()" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            ✅ 使用这些口型
+                        </button>
+                        <button class="upload-btn" onclick="extractSprites()" style="background: linear-gradient(135deg, #6b7280, #4b5563);">
+                            🔄 重新提取
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; color: var(--text-secondary); margin: 20px 0;">
+                ─── 或者手动上传 ───
+            </div>
+
+            <p style="color: var(--text-secondary); margin-top: 10px;">
+                上传 5 张透明背景的 PNG 图片，分别对应不同的口型状态
+            </p>
+            
+            <div class="sprites-grid">
+                <div class="sprite-slot" data-shape="closed" onclick="selectSprite('closed')">
+                    <div class="placeholder" id="sprite-closed">😶</div>
+                    <p>闭合 (closed)</p>
+                    <input type="file" id="input-closed" accept=".png" onchange="previewSprite('closed', this)">
+                </div>
+                <div class="sprite-slot" data-shape="half" onclick="selectSprite('half')">
+                    <div class="placeholder" id="sprite-half">😐</div>
+                    <p>半张 (half)</p>
+                    <input type="file" id="input-half" accept=".png" onchange="previewSprite('half', this)">
+                </div>
+                <div class="sprite-slot" data-shape="open" onclick="selectSprite('open')">
+                    <div class="placeholder" id="sprite-open">😮</div>
+                    <p>张开 (open)</p>
+                    <input type="file" id="input-open" accept=".png" onchange="previewSprite('open', this)">
+                </div>
+                <div class="sprite-slot" data-shape="e" onclick="selectSprite('e')">
+                    <div class="placeholder" id="sprite-e">😯</div>
+                    <p>え音 (e)</p>
+                    <input type="file" id="input-e" accept=".png" onchange="previewSprite('e', this)">
+                </div>
+                <div class="sprite-slot" data-shape="u" onclick="selectSprite('u')">
+                    <div class="placeholder" id="sprite-u">😗</div>
+                    <p>う音 (u)</p>
+                    <input type="file" id="input-u" accept=".png" onchange="previewSprite('u', this)">
+                </div>
+            </div>
+            
+            <button class="upload-btn" style="margin-top: 20px;" onclick="uploadSprites()">
+                上传所有口型图片
+            </button>
+        </div>
+
+        <!-- Step 4: Player -->
+        <div class="player-section" id="player-section" style="display: none;">
+            <h3>🎮 实时预览</h3>
+            
+            <div class="player-container">
+                <div class="avatar-viewport">
+                    <video id="base-video" loop muted autoplay></video>
+                    <canvas id="mouth-canvas"></canvas>
+                </div>
+                
+                <div class="player-controls">
+                    <div class="control-group">
+                        <h4>表情切换</h4>
+                        <div class="expression-buttons">
+                            <button class="expr-btn active" data-expr="neutral" onclick="setExpression('neutral')">😐 普通</button>
+                            <button class="expr-btn" data-expr="happy" onclick="setExpression('happy')">😊 开心</button>
+                            <button class="expr-btn" data-expr="sad" onclick="setExpression('sad')">😢 难过</button>
+                            <button class="expr-btn" data-expr="angry" onclick="setExpression('angry')">😠 生气</button>
+                            <button class="expr-btn" data-expr="excited" onclick="setExpression('excited')">🤩 激动</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4>TTS 测试</h4>
+                        <div class="tts-input">
+                            <input type="text" id="tts-text" placeholder="输入要说的话...">
+                            <button class="speak-btn" id="speak-btn" onclick="speak()">
+                                🎤 说话
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4>当前状态</h4>
+                        <div class="result-stats">
+                            <div class="stat-card">
+                                <div class="value" id="current-expression">neutral</div>
+                                <div class="label">表情</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value" id="current-mouth">closed</div>
+                                <div class="label">口型</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

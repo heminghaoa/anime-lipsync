@@ -1,0 +1,26 @@
+# Web 框架
+fastapi==0.109.0
+uvicorn==0.27.0
+python-multipart==0.0.6
+
+# 图像/视频处理
+opencv-python==4.9.0.80
+numpy==1.26.3
+Pillow==10.2.0
+
+# 音频处理
+pydub==0.25.1
+scipy==1.12.0
+
+# TTS
+edge-tts==6.1.9
+
+# VL 模型 API (选择你需要的)
+google-generativeai>=0.8.0   # Gemini (用于 VL 模型)
+google-genai>=1.0.0          # Gemini (用于 TTS)
+anthropic==0.18.1            # Claude
+# openai==1.12.0             # GPT-4V (可选)
+
+# 工具
+python-dotenv==1.0.0
+aiofiles==23.2.1
