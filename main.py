@@ -20,9 +20,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import aiofiles
 
 import config
-from video_processor import VideoProcessor, generate_preview_video
-from audio_analyzer import AudioAnalyzer, smooth_mouth_shapes
-from mouth_extractor import MouthExtractor
+from src.video_processor import VideoProcessor, generate_preview_video
+from src.audio_analyzer import AudioAnalyzer, smooth_mouth_shapes
+from src.mouth_extractor import MouthExtractor
 
 # ============ App Setup ============
 

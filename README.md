@@ -1,161 +1,160 @@
-# 🎭 MotionPNGTuber
+# Anime Lipsync
 
-**PNGTuber 以上 Live2D 未満** - 用循环视频 + 口型合成实现动态虚拟形象
+Turn looping character videos into talking avatars with AI-powered mouth detection and TTS-driven lip sync.
 
-## ✨ 功能特点
+**Beyond PNGTuber, Before Live2D** - Keep natural motion (hair swaying, clothes moving) while adding real-time lip sync.
 
-- 📹 **循环视频支持**：保留头发飘动、衣服摆动等动态效果
-- 🤖 **AI 自动检测嘴巴**：使用 Gemini/Claude VL 模型自动定位口部
-- 🔄 **光流追踪**：高效追踪后续帧的口部位置
-- 🗣️ **TTS 驱动**：通过 Edge TTS 生成语音并同步口型
-- 😊 **表情切换**：支持多种表情状态
+## Features
 
-## 🚀 快速开始
+- **Looping Video Support** - Preserve dynamic effects like hair and clothing movement
+- **AI Mouth Detection** - Automatic mouth localization using Gemini/Claude vision models
+- **Optical Flow Tracking** - Efficient frame-by-frame mouth position tracking
+- **TTS-Driven Lip Sync** - Edge TTS integration with real-time mouth shape synchronization
+- **Expression Switching** - Support for multiple character expressions
 
-### 1. 安装依赖
+## Quick Start
+
+### 1. Install Dependencies
 
 ```bash
-# 创建虚拟环境（推荐）
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
-# 或 venv\Scripts\activate  # Windows
+# or: venv\Scripts\activate  # Windows
 
-# 安装依赖
 pip install -r requirements.txt
 ```
 
-### 2. 配置 API Key
+### 2. Configure API Key
 
-创建 `.env` 文件：
+Create a `.env` file:
 
 ```env
-# 选择一个 VL 模型
-VL_MODEL=gemini  # 或 claude
+VL_MODEL=gemini  # or claude
 
-# Gemini API Key (推荐，便宜)
+# Gemini API Key (recommended)
 GEMINI_API_KEY=your_gemini_api_key
 
-# 或 Claude API Key
+# Or Claude API Key
 CLAUDE_API_KEY=your_claude_api_key
 ```
 
-获取 API Key：
+Get your API key:
 - Gemini: https://aistudio.google.com/app/apikey
 - Claude: https://console.anthropic.com/
 
-### 3. 启动服务
+### 3. Start Server
 
 ```bash
 python main.py
 ```
 
-然后打开浏览器访问：http://localhost:8000
+Open http://localhost:8000 in your browser.
 
-## 📖 使用流程
+## Usage
 
-### Step 1: 上传视频
+### Step 1: Upload Video
 
-上传一个带有动态效果的循环视频（2-5秒，MP4 格式）
+Upload a looping video (2-5 seconds, MP4 format) with:
+- Clear visible face
+- Unobstructed mouth
+- Smooth loop transition
 
-**视频要求：**
-- 角色脸部清晰可见
-- 嘴巴没有被遮挡
-- 循环流畅
+### Step 2: AI Detection + Tracking
 
-### Step 2: AI 检测 + 光流追踪
+The system will automatically:
+1. Detect mouth position in the first frame using VL model
+2. Track subsequent frames with optical flow
+3. Generate mouthless video
+4. Output mouth position data
 
-系统会自动：
-1. 用 VL 模型检测首帧的嘴巴位置
-2. 用光流追踪后续帧
-3. 生成无口视频
-4. 输出口部位置数据
+### Step 3: Upload Mouth Sprites
 
-### Step 3: 上传口型精灵
+Prepare 5 transparent PNG images:
+- `closed.png` - Closed mouth
+- `half.png` - Half open
+- `open.png` - Fully open
+- `e.png` - "E" vowel shape
+- `u.png` - "U" vowel shape
 
-准备 5 张透明背景的 PNG 图片：
-- `closed.png` - 闭合
-- `half.png` - 半张
-- `open.png` - 张开
-- `e.png` - 发「え」音
-- `u.png` - 发「う」音
+### Step 4: Real-time Preview
 
-### Step 4: 实时预览
+- Switch between expressions
+- Test TTS-driven lip sync with text input
 
-- 切换表情
-- 输入文字测试 TTS 驱动的口型同步
-
-## 📁 项目结构
+## Project Structure
 
 ```
-motion_pngtuber/
-├── main.py              # FastAPI 后端
-├── config.py            # 配置文件
-├── mouth_detector_vl.py # VL 模型检测
-├── mouth_tracker.py     # 光流追踪
-├── video_processor.py   # 视频处理
-├── audio_analyzer.py    # 音频分析
-├── requirements.txt     # 依赖
-├── .env                 # 环境变量（需创建）
-├── uploads/             # 上传文件目录
-├── output/              # 输出文件目录
+anime-lipsync/
+├── main.py                 # FastAPI backend
+├── config.py               # Configuration
+├── requirements.txt        # Dependencies
+├── .env.example            # Environment template
+├── src/
+│   ├── __init__.py
+│   ├── mouth_detector_vl.py   # VL model detection
+│   ├── mouth_tracker.py       # Optical flow tracking
+│   ├── mouth_extractor.py     # Mouth extraction
+│   ├── video_processor.py     # Video processing
+│   └── audio_analyzer.py      # Audio analysis
 └── static/
-    ├── index.html       # 前端页面
-    ├── css/style.css    # 样式
-    └── js/app.js        # 前端逻辑
+    ├── index.html          # Frontend page
+    ├── css/style.css       # Styles
+    └── js/app.js           # Frontend logic
 ```
 
-## 🔧 配置说明
+## Configuration
 
-编辑 `config.py` 调整参数：
+Edit `config.py` to adjust parameters:
 
 ```python
-# VL 模型选择
-VL_MODEL = "gemini"  # gemini 或 claude
+# VL model selection
+VL_MODEL = "gemini"  # gemini or claude
 
-# 视频限制
+# Video limits
 MAX_VIDEO_SIZE_MB = 50
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".avi"}
 
-# 光流追踪
-TRACKING_QUALITY_THRESHOLD = 0.7  # 追踪质量阈值
-MAX_DISPLACEMENT_PER_FRAME = 15   # 单帧最大位移
+# Optical flow tracking
+TRACKING_QUALITY_THRESHOLD = 0.7
+MAX_DISPLACEMENT_PER_FRAME = 15
 
-# 音频分析
-VOLUME_THRESHOLD_LOW = 0.02   # 静音阈值
-VOLUME_THRESHOLD_MID = 0.08   # 半张阈值
-VOLUME_THRESHOLD_HIGH = 0.15  # 大张阈值
-FREQ_CUTOFF_HZ = 700          # 高低频分界点
+# Audio analysis
+VOLUME_THRESHOLD_LOW = 0.02
+VOLUME_THRESHOLD_MID = 0.08
+VOLUME_THRESHOLD_HIGH = 0.15
+FREQ_CUTOFF_HZ = 700
 ```
 
-## 🎯 后续 LLM 集成
+## API Reference
 
-预留了 LLM 驱动表情的接口：
+### Speak Endpoint
 
-```python
-# 调用示例
+```http
 POST /api/speak
+Content-Type: application/json
+
 {
-    "text": "你好呀！今天心情很好！",
-    "expression": "happy"  # 可选，由 LLM 决定
+    "text": "Hello! Nice to meet you!",
+    "expression": "happy"
 }
 ```
 
-## ❓ 常见问题
+## Troubleshooting
 
-**Q: VL 模型检测不到嘴巴？**
-- 确保图片中角色脸部清晰
-- 尝试换一个 VL 模型
-- 检查 API Key 是否正确
+**VL model can't detect mouth?**
+- Ensure the character's face is clearly visible
+- Try switching VL model
+- Verify API key is correct
 
-**Q: 光流追踪漂移？**
-- 视频运动幅度尽量小
-- 调整 `TRACKING_QUALITY_THRESHOLD`
-- 检查视频是否循环流畅
+**Optical flow tracking drift?**
+- Reduce video motion amplitude
+- Adjust `TRACKING_QUALITY_THRESHOLD`
+- Check video loop continuity
 
-**Q: TTS 没有声音？**
-- 检查浏览器是否允许播放音频
-- 确保网络可以访问 Edge TTS 服务
+**No TTS audio?**
+- Check browser audio permissions
+- Ensure network access to Edge TTS service
 
-## 📄 License
+## License
 
 MIT License
